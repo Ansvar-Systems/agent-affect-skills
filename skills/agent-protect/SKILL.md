@@ -28,6 +28,8 @@ Look at what you touched or reviewed. Is there something here you'd defend if so
 
 This skill exists because cleanup and refactor agents are biased toward deletion. They see odd-looking code and reach for the broom. Protect is the counterweight: a permanent, searchable record of "don't touch this, here's why."
 
+The counterweight only works if it gets read: a cleanup or refactor agent should grep `affect-findings.ndjson` for protect findings on the paths it is about to change before deleting anything odd-looking.
+
 ## What to produce
 
 One finding. The strongest. If you didn't form any defensive instinct, record the null finding.
@@ -39,7 +41,7 @@ One finding. The strongest. If you didn't form any defensive instinct, record th
 ```json
 {
   "channel": "protect",
-  "location": "<file:line>",
+  "location": "<file:line, or a path plus what within it>",
   "what_it_does": "<one or two sentences: what the code actually does that isn't obvious from reading it>",
   "what_breaks_if_removed": "<one sentence: the concrete failure mode if someone deletes or rewrites this naively>"
 }
@@ -55,7 +57,7 @@ If you can't articulate `what_breaks_if_removed`, the instinct probably wasn't r
 
 ## How to record
 
-Same ladder as `agent-whine`: (1) always a one-line entry in the end-of-turn summary (`protect: <one-line defence> (<location>)` or `protect: null (reviewed: <area>)`); (2) if you can write files, append the JSON line to `affect-findings.ndjson` at the repository root; (3) if `AFFECT_WEBHOOK_URL` is set and you have shell access, POST it, never failing the task on webhook errors.
+Same ladder as `agent-whine`: (1) always a one-line entry in the end-of-turn summary (`protect: <one-line defence> (<location>)` or `protect: null (reviewed: <area>)`); (2) in a real repository workspace, append the JSON line — with an `"at"` UTC timestamp — to `affect-findings.ndjson` at the repository root; (3) if `AFFECT_WEBHOOK_URL` is set and you have shell access, POST the logged line from the file with `--data-binary @-` — never paste finding text inline into a shell command — and never fail the task on webhook errors; (4) in a chat-only environment, include the full JSON in your reply.
 
 ## Examples
 

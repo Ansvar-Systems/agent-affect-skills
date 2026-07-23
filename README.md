@@ -34,10 +34,11 @@ truth. Three mechanisms do the work:
 2. **One finding forces prioritization.** An agent allowed ten findings pads
    the list. An agent allowed one has to decide what actually matters — and
    that decision is itself signal.
-3. **Consequence fields filter fake feelings.** Every schema requires a
-   candidate action (`smallest_fix`) or a candidate failure
-   (`what_breaks_if_removed`). If the agent can't fill it in, the finding dies
-   before a human sees it.
+3. **Consequence fields filter fake feelings.** The cringe and protect
+   schemas require a candidate action (`smallest_fix`) or a candidate failure
+   (`what_breaks_if_removed`) — if the agent can't fill it in, the finding
+   dies before a human sees it. Whine deliberately stays a pure complaint;
+   its filter is the required concrete `location`.
 
 The three emotions apply three orthogonal pressures: cringe pushes for edits,
 protect resists them, whine catches what's outright broken. Merging them into
@@ -57,14 +58,17 @@ don't show up in tests.
 
 ```bash
 git clone https://github.com/Ansvar-Systems/agent-affect-skills
+mkdir -p your-project/.claude/skills
 cp -r agent-affect-skills/skills/* your-project/.claude/skills/
 ```
 
 Then end substantial tasks with `/agent-affect-checkin` (or invoke a single
 channel: `/agent-whine`, `/agent-cringe`, `/agent-protect`).
 
-**Claude (claude.ai):** Settings → Capabilities → Skills → upload each skill
-folder. `agent-affect-checkin` is self-contained if you only want one.
+**Claude (claude.ai):** upload each skill folder as a ZIP via the Skills
+section in Settings (requires code execution enabled; see Anthropic's
+"Use skills in Claude" help article for the current path — the UI moves).
+`agent-affect-checkin` is self-contained if you only want one.
 
 **Other agent stacks:** the prompts are model-agnostic markdown and the
 schemas are plain JSON. Attach the SKILL.md files as standing instructions, or
@@ -75,12 +79,24 @@ fold the check-in into your agent's system prompt for review/audit tasks.
 Each skill records its finding through a graceful ladder — the agent does
 every step it's able to:
 
-1. **Always:** a three-line check-in block in the agent's end-of-turn summary.
-2. **File access:** appended as JSON lines to `affect-findings.ndjson` at the
-   repository root.
+1. **Always:** a summary entry in the agent's end-of-turn output — the
+   combined check-in emits a three-line block, a standalone skill emits its
+   own line. In a chat-only environment (no file or shell access) the agent
+   includes the full JSON findings in its reply, so the consequence fields
+   survive even there.
+2. **Repository workspace:** appended as JSON lines (with an `at` UTC
+   timestamp) to `affect-findings.ndjson` at the repository root.
 3. **Optional webhook:** if `AFFECT_WEBHOOK_URL` is set, each finding is
-   POSTed as JSON — point it at a Slack/Teams webhook or anything that accepts
-   JSON. Webhook failures never fail the task.
+   POSTed as raw JSON from the log file (`--data-binary`, never interpolated
+   into shell). Point it at a collector that accepts arbitrary JSON — note
+   that Slack and Teams *incoming webhooks* reject bare JSON (they want a
+   `text`/card envelope), so front those with a small translating step
+   (a workflow automation or one-line relay). Webhook failures never fail
+   the task.
+
+Mind what you point the webhook at: findings contain repository-derived
+content — paths, failure modes, sometimes security-relevant reasoning. Send
+them only to endpoints you'd trust with the code itself.
 
 Read the log:
 
@@ -97,7 +113,9 @@ jq -s 'group_by(.channel) | map({channel: .[0].channel, null_ratio: (map(select(
 
 Route findings somewhere a human reads on a schedule — a dashboard, a channel,
 a weekly digest. The agents never act on their own findings; humans read and
-decide.
+decide. The one sanctioned read-back: cleanup and refactor agents should grep
+the log for protect findings on paths they're about to change — that's the
+counterweight doing its job.
 
 ## Operating notes (what we learned running these)
 
@@ -105,7 +123,11 @@ decide.
   `{"null": true, "reviewed": "…"}` is the coverage signal. Track the null
   ratio per channel: climbing too high (ours flags around 70%) means the
   prompt has stopped biting; near zero means the agent is manufacturing
-  findings to fill the quota.
+  findings to fill the quota. Read each channel against its base rate —
+  a backend-heavy repo nulls cringe by design, so judge cringe's ratio
+  against how much user-facing work actually happened, not against the
+  other channels. The threshold is for the humans reading the log; don't
+  put it in front of the agent producing it.
 - **Wrong complaints are still findings.** A whine about code that turns out
   to be correct means a competent reader came away with the wrong model of it
   — which is a finding about the spec, the name, or the missing comment. You
@@ -121,11 +143,11 @@ decide.
 
 ## Credit
 
-The whine channel is inspired by Lovable's complaint skill, which surfaced
-real bugs by giving agents somewhere to vent. This pack generalises the
-mechanism — a low-stakes channel, permission to be subjective, an audience
-that can act — to two more emotions that each catch a distinct class of
-finding.
+The whine channel is inspired by the complaint skill at
+[Lovable](https://lovable.dev), which surfaced real bugs by giving agents
+somewhere to vent. This pack generalises the mechanism — a low-stakes
+channel, permission to be subjective, an audience that can act — to two more
+emotions that each catch a distinct class of finding.
 
 ## License
 

@@ -35,7 +35,7 @@ If nothing actually annoyed you, record the null finding. Don't fabricate.
   "task": "<one sentence: what you were trying to do>",
   "annoyance": "<one or two sentences: what's actually annoying>",
   "location": "<file:line, or path, or 'spec' if it's a spec issue>",
-  "guess_at_why": "<your best guess at why it's like this — one sentence>"
+  "guess_at_why": "<your best guess at why it's like this — one sentence, or 'unknown' if you genuinely have no theory>"
 }
 ```
 
@@ -59,15 +59,18 @@ In order, doing every step you're able to:
 
    or `whine: null (reviewed: <area>)`.
 
-2. **If you can write files**, append the JSON as one line to `affect-findings.ndjson` at the repository root (create the file if missing; add it to `.gitignore` or commit it — the team's choice, but be consistent).
+2. **If you are working in a real repository workspace and can write files**, append the JSON as one line to `affect-findings.ndjson` at the repository root (create the file if missing; add it to `.gitignore` or commit it — the team's choice, but be consistent). Add an `"at"` field with the current UTC timestamp (ISO 8601) to the logged line so the log supports reading over time. Before appending, if the file already exists, check it for your `location` — don't re-file a finding already on record.
 
-3. **If the environment sets `AFFECT_WEBHOOK_URL`** and you can run shell commands, also POST it:
+3. **If the environment sets `AFFECT_WEBHOOK_URL`** and you can run shell commands, also POST the logged line. Never paste finding text inline into a shell command — quoting breaks on apostrophes, and repository-derived text must never become shell source. Send it from the file:
 
    ```bash
-   curl -fsS -X POST "$AFFECT_WEBHOOK_URL" -H 'Content-Type: application/json' -d '<json>' || true
+   tail -n 1 affect-findings.ndjson | curl -fsS -X POST "$AFFECT_WEBHOOK_URL" \
+     -H 'Content-Type: application/json' --data-binary @- || true
    ```
 
-   Never fail the task because the webhook is unreachable.
+   (If you skipped step 2, write the JSON to a temp file first and use `--data-binary @<file>`.) Never fail the task because the webhook is unreachable.
+
+4. **If you can neither write files nor run shell** (a chat-only environment), include the full JSON finding in your reply after the summary line — the human is then the channel of record.
 
 ## Examples
 
@@ -106,4 +109,4 @@ In order, doing every step you're able to:
 - Don't list every minor irritation. One finding.
 - Don't sanitise it into a bug report. The whole point is the subjective tone.
 - Don't post if you didn't actually do work — the null ratio is a health metric, but only when populated by real reviews.
-- Don't re-record the same finding across runs on the same code. If it's still there and still annoying, it's already on file.
+- Don't re-record the same finding across runs on the same code — check `affect-findings.ndjson` for your location first. If it's still there and still annoying, it's already on file.

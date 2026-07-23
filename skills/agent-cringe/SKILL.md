@@ -60,7 +60,7 @@ One finding. The strongest. If nothing made you cringe, record the null finding.
 
 ## How to record
 
-Same ladder as `agent-whine`: (1) always a one-line entry in the end-of-turn summary (`cringe: <feeling> — <one-line> (<location>)` or `cringe: null (reviewed: <area>)`); (2) if you can write files, append the JSON line to `affect-findings.ndjson` at the repository root; (3) if `AFFECT_WEBHOOK_URL` is set and you have shell access, POST it, never failing the task on webhook errors.
+Same ladder as `agent-whine`: (1) always a one-line entry in the end-of-turn summary (`cringe: <feeling> — <one-line> (<location>)` or `cringe: null (reviewed: <area>)`); (2) in a real repository workspace, append the JSON line — with an `"at"` UTC timestamp — to `affect-findings.ndjson` at the repository root; (3) if `AFFECT_WEBHOOK_URL` is set and you have shell access, POST the logged line from the file with `--data-binary @-` — never paste finding text inline into a shell command — and never fail the task on webhook errors; (4) in a chat-only environment, include the full JSON in your reply.
 
 ## Examples
 
