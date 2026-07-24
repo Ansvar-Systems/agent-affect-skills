@@ -1,9 +1,15 @@
 # Agent Affect Skills — whine, cringe, protect
 
+[![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](LICENSE)
+
 Every team has one person who cannot stop complaining. They're worth having —
 not because they're always right, but because the complaint gives you an angle
 on the problem you didn't have. Even a wrong complaint tells you where a
 reasonable person got confused.
+
+> The full story — including the feedback these channels produced that we
+> never asked for — is in the launch post:
+> [Whine, cringe, protect: emotional feedback channels for AI agents](https://ansvar.eu/blog/agent-affect-channels-whine-cringe-protect).
 
 This pack gives your AI agents the same license. Three small skills, plus a
 combined end-of-task check-in, that ask the agent for exactly **one finding
@@ -54,7 +60,17 @@ don't show up in tests.
 
 ## Install
 
-**Claude Code:** copy the four skill folders into your project:
+**Claude Code — as a plugin (one command, auto-updates):**
+
+```
+/plugin marketplace add Ansvar-Systems/agent-affect-skills
+/plugin install agent-affect-skills@agent-affect-skills
+```
+
+Plugin skills are namespaced: invoke `/agent-affect-skills:agent-affect-checkin`
+(and `:agent-whine`, `:agent-cringe`, `:agent-protect`).
+
+**Claude Code — manual copy (short names, your own fork of the prompts):**
 
 ```bash
 git clone https://github.com/Ansvar-Systems/agent-affect-skills
@@ -62,8 +78,23 @@ mkdir -p your-project/.claude/skills
 cp -r agent-affect-skills/skills/* your-project/.claude/skills/
 ```
 
-Then end substantial tasks with `/agent-affect-checkin` (or invoke a single
-channel: `/agent-whine`, `/agent-cringe`, `/agent-protect`).
+Copied skills keep the short names: `/agent-affect-checkin`, `/agent-whine`,
+`/agent-cringe`, `/agent-protect`. Pick one route — installing both ways gives
+you each skill twice.
+
+Either way, end substantial tasks with the check-in.
+
+**Make it automatic.** The skills only pay off if the check-in actually runs,
+and end-of-task rituals are exactly what agents skip. Add one standing line to
+your project's `CLAUDE.md` (or your agent's system instructions), using the
+name that matches your install route:
+
+```
+End every substantial coding, review, or audit task with /agent-affect-checkin.
+```
+
+(Plugin installs: `/agent-affect-skills:agent-affect-checkin`.) With that line
+the habit stops depending on anyone remembering it.
 
 **Claude (claude.ai):** upload each skill folder as a ZIP via the Skills
 section in Settings (requires code execution enabled; see Anthropic's

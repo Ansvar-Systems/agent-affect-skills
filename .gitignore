@@ -1,0 +1,3 @@
+# Findings logged by running the skills inside this repo stay local —
+# the log belongs in the repos the skills are used on, not in the pack.
+affect-findings.ndjson

@@ -1,0 +1,19 @@
+{
+  "name": "agent-affect-skills",
+  "description": "The affect-channel skill pack from Ansvar Systems: end-of-task emotional feedback channels for AI agents.",
+  "owner": {
+    "name": "Ansvar Systems AB",
+    "email": "opensource@ansvar.eu"
+  },
+  "plugins": [
+    {
+      "name": "agent-affect-skills",
+      "source": "./",
+      "description": "Whine (friction and bugs), cringe (works but shouldn't ship), protect (load-bearing weirdness), and the combined end-of-task check-in.",
+      "version": "1.1.0",
+      "author": {
+        "name": "Ansvar Systems AB"
+      }
+    }
+  ]
+}

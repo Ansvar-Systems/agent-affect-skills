@@ -1,0 +1,12 @@
+{
+  "name": "agent-affect-skills",
+  "description": "Whine, cringe, protect — emotional feedback channels for AI agents. One finding (or an explicit null) per channel at the end of substantial work, plus a combined end-of-task check-in.",
+  "version": "1.1.0",
+  "author": {
+    "name": "Ansvar Systems AB",
+    "email": "opensource@ansvar.eu"
+  },
+  "homepage": "https://ansvar.eu/blog/agent-affect-channels-whine-cringe-protect",
+  "repository": "https://github.com/Ansvar-Systems/agent-affect-skills",
+  "license": "CC-BY-4.0"
+}
